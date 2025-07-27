@@ -262,10 +262,17 @@ export default function SettingsEl() {
                     <FormGroup label="Break sound">
                       <SoundSelect
                         value={settingsDraft.soundType}
+                        customSoundPath={settingsDraft.customSoundPath}
                         onChange={(soundType) => {
                           setSettingsDraft({
                             ...settingsDraft,
                             soundType,
+                          });
+                        }}
+                        onCustomSoundChange={(path) => {
+                          setSettingsDraft({
+                            ...settingsDraft,
+                            customSoundPath: path || undefined,
                           });
                         }}
                         disabled={!settingsDraft.breaksEnabled}

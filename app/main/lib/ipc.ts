@@ -1,5 +1,7 @@
-import { BrowserWindow, ipcMain, IpcMainInvokeEvent } from "electron";
+import { BrowserWindow, ipcMain, IpcMainInvokeEvent, dialog, app } from "electron";
 import log from "electron-log";
+import * as fs from "fs";
+import * as path from "path";
 import { IpcChannel } from "../../types/ipc";
 import { Settings, SoundType } from "../../types/settings";
 import { getAllowPostpone, getBreakLength, postponeBreak } from "./breaks";
@@ -63,3 +65,52 @@ ipcMain.handle(IpcChannel.BreakLengthGet, (): Date => {
   log.info(IpcChannel.BreakLengthGet);
   return getBreakLength();
 });
+
+ipcMain.handle(IpcChannel.FileUploadOpen, async (): Promise<string | null> => {
+  log.info(IpcChannel.FileUploadOpen);
+  
+  const result = await dialog.showOpenDialog({
+    title: "Select Custom Sound File",
+    filters: [
+      { name: "Audio Files", extensions: ["wav", "mp3", "ogg", "m4a", "aac"] },
+      { name: "All Files", extensions: ["*"] }
+    ],
+    properties: ["openFile"]
+  });
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return null;
+  }
+
+  return result.filePaths[0];
+});
+
+ipcMain.handle(
+  IpcChannel.CustomSoundAdd,
+  async (_event: IpcMainInvokeEvent, filePath: string): Promise<string | null> => {
+    log.info(IpcChannel.CustomSoundAdd, filePath);
+    
+    try {
+      // Create a custom sounds directory in the app data
+      const userDataPath = app.getPath("userData");
+      const customSoundsDir = path.join(userDataPath, "custom-sounds");
+      
+      // Ensure the directory exists
+      if (!fs.existsSync(customSoundsDir)) {
+        fs.mkdirSync(customSoundsDir, { recursive: true });
+      }
+      
+      // Copy the file to our custom sounds directory
+      const fileName = path.basename(filePath);
+      const destPath = path.join(customSoundsDir, fileName);
+      
+      fs.copyFileSync(filePath, destPath);
+      log.info("Custom sound file copied to:", destPath);
+      
+      return destPath;
+    } catch (error) {
+      log.error("Error copying custom sound file:", error);
+      return null;
+    }
+  }
+);

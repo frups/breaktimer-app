@@ -20,6 +20,7 @@ export enum SoundType {
   Bloop = "BLOOP",
   Ping = "PING",
   Scifi = "SCIFI",
+  Custom = "CUSTOM",
 }
 
 export interface Settings {
@@ -42,6 +43,7 @@ export interface Settings {
   idleResetLength: Date;
   idleResetNotification: boolean;
   soundType: SoundType;
+  customSoundPath?: string;
   breakTitle: string;
   breakMessage: string;
   backgroundColor: string;

@@ -32,6 +32,12 @@ process.once("loaded", () => {
     invokeSetSettings: (settings) => {
       return ipcRenderer.invoke("SETTINGS_SET", settings);
     },
+    invokeFileUploadOpen: () => {
+      return ipcRenderer.invoke("FILE_UPLOAD_OPEN");
+    },
+    invokeCustomSoundAdd: (filePath) => {
+      return ipcRenderer.invoke("CUSTOM_SOUND_ADD", filePath);
+    },
     onPlayStartSound: (cb) => {
       ipcRenderer.on("SOUND_START_PLAY", (_event, type) => {
         cb(type);

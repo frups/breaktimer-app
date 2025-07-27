@@ -7,4 +7,6 @@ export enum IpcChannel {
   SoundStartPlay = "SOUND_START_PLAY",
   SettingsGet = "SETTINGS_GET",
   SettingsSet = "SETTINGS_SET",
+  FileUploadOpen = "FILE_UPLOAD_OPEN",
+  CustomSoundAdd = "CUSTOM_SOUND_ADD",
 }
