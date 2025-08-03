@@ -114,3 +114,37 @@ ipcMain.handle(
     }
   }
 );
+
+ipcMain.handle(IpcChannel.CustomSoundGet, async (): Promise<string[]> => {
+  log.info(IpcChannel.CustomSoundGet);
+  
+  try {
+    const userDataPath = app.getPath("userData");
+    const customSoundsDir = path.join(userDataPath, "custom-sounds");
+    
+    if (!fs.existsSync(customSoundsDir)) {
+      return [];
+    }
+    
+    const files = fs.readdirSync(customSoundsDir);
+    const audioFiles = files
+      .filter(file => {
+        const ext = path.extname(file).toLowerCase();
+        return ['.wav', '.mp3', '.ogg', '.m4a', '.aac'].includes(ext);
+      })
+      .map(file => path.join(customSoundsDir, file));
+    
+    return audioFiles;
+  } catch (error) {
+    log.error("Error getting custom sound files:", error);
+    return [];
+  }
+});
+
+ipcMain.handle(
+  IpcChannel.CustomSoundPlay,
+  (_event: IpcMainInvokeEvent, filePath: string): void => {
+    log.info(IpcChannel.CustomSoundPlay, filePath);
+    sendIpc(IpcChannel.CustomSoundPlay, filePath);
+  }
+);

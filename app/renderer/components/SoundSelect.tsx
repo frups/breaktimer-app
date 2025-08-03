@@ -22,6 +22,20 @@ export function SoundSelect({
     if (soundType === SoundType.None) return;
     ipcRenderer.invokeStartSound(soundType);
   };
+
+  const playCustomSound = async () => {
+    if (customSoundPath) {
+      await ipcRenderer.invokeCustomSoundPlay(customSoundPath);
+    }
+  };
+
+    const handlePlaySound = () => {
+    if (value === SoundType.Custom) {
+      playCustomSound();
+    } else {
+      playSound(value);
+    }
+  };
   
   const openAddSoundWindow = async () => {
     try {
@@ -61,7 +75,7 @@ export function SoundSelect({
           icon="play"
           minimal
           disabled={disabled}
-          onClick={() => playSound(value)}
+          onClick={() => handlePlaySound()}
           title="Play sound"
         />
       )}

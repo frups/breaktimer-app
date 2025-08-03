@@ -38,6 +38,12 @@ process.once("loaded", () => {
     invokeCustomSoundAdd: (filePath) => {
       return ipcRenderer.invoke("CUSTOM_SOUND_ADD", filePath);
     },
+    invokeCustomSoundGet: () => {
+      return ipcRenderer.invoke("CUSTOM_SOUND_GET");
+    },
+    invokeCustomSoundPlay: (filePath) => {
+      return ipcRenderer.invoke("CUSTOM_SOUND_PLAY", filePath);
+    },
     onPlayStartSound: (cb) => {
       ipcRenderer.on("SOUND_START_PLAY", (_event, type) => {
         cb(type);
@@ -46,6 +52,11 @@ process.once("loaded", () => {
     onPlayEndSound: (cb) => {
       ipcRenderer.on("SOUND_END_PLAY", (_event, type) => {
         cb(type);
+      });
+    },
+    onPlayCustomSound: (cb) => {
+      ipcRenderer.on("CUSTOM_SOUND_PLAY", (_event, filePath) => {
+        cb(filePath);
       });
     },
   });
